@@ -7,7 +7,9 @@ node, updating as you work — so you can *see* what every node in your shader i
 doing without plugging it into the output.
 
 Previews are computed by a separate background Blender process, so your UI stays
-responsive and **nothing is ever written into your .blend file**.
+responsive. **Your shader graph is never modified.** By default no preview
+settings are written into your .blend file; the optional Remember Last Saved
+State preference stores only the visibility toggle when you save it.
 
 ![Procedural bark material with a preview above every node](screenshots/01-procedural-bark.png)
 
@@ -33,8 +35,18 @@ Requires **Blender 4.2+**. Works on macOS, Linux, and Windows.
 - Select a node and its preview appears. Deselect everything and the graph goes
   back to being clean. This is the default (*Show Previews → Selected Nodes*).
 - Want a preview on every node instead? Switch *Show Previews* to **All Nodes**.
+- Want an on-demand preview instead? Choose **Hover (Hold Shortcut)** and hold
+  **Alt+Shift+P** with the pointer over a previewable node in the Shader Editor.
+  The preview follows the cursor and disappears on release; pinned previews
+  stay visible. Change the **Peek at Node** shortcut under Blender Preferences
+  → Keymap → Node Editor. Starting another editing tool ends the peek, so its
+  modal handler cannot leave a preview stuck. A lost key-up expires after 30 s
+  without key repeats (release and hold again if your OS disables repeats).
+  Hover mode requests only missing hovered/pinned nodes, reuses previews from
+  the same material/group revision, and does no rendering while idle.
 - Previews are an overlay: the Shader Editor's **Overlays** button switches them
-  off, and both controls live in the **Overlays popover** in the header.
+  off and suspends the worker if no other eligible editor is visible. Both
+  controls live in the **Overlays popover** in the header.
 - Sidebar (**N**) → **Node Peek** tab for the same controls plus maintenance
   (Refresh, Clear, resolution).
 - To resize previews independently, select one or more nodes and drag
@@ -49,9 +61,29 @@ Individual sizes only affect the current Blender session. They are deliberately
 kept outside the scene, so resizing a preview never modifies or dirties the
 `.blend` file.
 
+**Starting disabled:** under Edit → Preferences → Add-ons → Node Peek, choose
+**On File Open → Disabled**. The next file you open starts without previews or
+a background renderer. Turn on *Node Peek Previews* in the Overlays popover or
+the sidebar when needed. Turning it off hides that scene's previews; the
+shared worker stops when no visible enabled material Shader Editor remains
+in any window. The Shader Editor's own Overlays switch also hides the previews
+and suspends background work when no other enabled editor needs it.
+
+Choose **Remember Last Saved State** to opt into storing each local scene's
+visibility toggle in its .blend when Blender saves normally. Node Peek never
+saves the file itself. A file with no saved toggle starts enabled. On Blender 5 the add-on can read
+legacy visibility values via Blender's system-property migration API; no
+legacy properties are deleted or changed on file open. The startup
+setting applies at the next file open (or add-on enable), not to the toggle of
+the currently open file. If you change the preference to Remember and save the
+current file, its current toggle is remembered. The two other startup modes
+don't write that setting. Save your Blender preferences to retain your choice
+across sessions.
+
 | Preference | Meaning |
 |---|---|
-| Show Previews | *Selected Nodes* (default) previews the selection plus any pinned nodes; *All Nodes* previews everything |
+| Show Previews | *Selected Nodes* (default) previews the selection plus any pinned nodes; *All Nodes* previews everything; *Hover (Hold Shortcut)* previews the hovered node while the shortcut is held, plus pins |
+| On File Open | *Enabled* (default), *Disabled* (no background renders), or *Remember Last Saved State* (restore the toggle saved in that file) |
 | Thumbnail Resolution | 32–512 px render size per node |
 | Update Delay | Debounce after the last edit before re-rendering |
 | Render Engine | Cycles (reliable) or EEVEE (experimental — often black in background) |
@@ -107,8 +139,11 @@ when you step in (the first found); with a single instance it is exact.
 
 ## Known limitations
 
-- Multiple Shader Editors open at **different group depths** at once: only the
-  one showing the active material (first found) has its interior rendered.
+- Multiple visible Shader Editors at different group depths or with different
+  materials: one shared worker serves one editor at a time (the exact held
+  Hover editor takes priority, otherwise the invoking eligible editor or the
+  first eligible one). Other enabled windows still work when one scene's
+  previews are disabled.
 - Painting into a **packed** image doesn't invalidate the cache (no file mtime) —
   use **Refresh Previews**.
 - Previews render the **Surface** shader only: a material driven by the Material

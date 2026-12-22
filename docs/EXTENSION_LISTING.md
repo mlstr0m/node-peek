@@ -31,6 +31,8 @@ rewiring it to the Material Output over and over.
   to get a clean graph back. Dense node trees stay readable instead of being
   buried under thumbnails. Prefer a preview on everything? One click switches to
   *All Nodes*.
+- **Hold to peek** — choose *Hover (Hold Shortcut)* and hold `Alt+Shift+P` over
+  a node to preview it beside the cursor. The shortcut is customizable.
 - **A real overlay** — the controls sit in the Shader Editor's Overlays popover
   and obey the Overlays toggle, like every other overlay in Blender.
 - **A preview on (almost) every node** — texture, colour and vector nodes show a
@@ -40,8 +42,10 @@ rewiring it to the Material Output over and over.
 - **Live updates** — tweak a value and the affected previews refresh on their own.
 - **Never blocks Blender** — previews are rendered in a separate background
   process, so the interface stays responsive even on heavy graphs.
-- **Doesn't touch your file** — nothing is written into your .blend; open your
-  scene anywhere, with or without the add-on.
+- **Non-destructive** — your shaders are never modified. The optional
+  Remember Last Saved State setting stores only the visibility toggle when
+  Blender saves your .blend normally; otherwise visibility is session-only.
+- **Start disabled** — keep the background renderer off until you need it.
 - **Smart caching** — only nodes that actually changed re-render; results are
   reused across undo/redo and reverted tweaks.
 - **Node-group aware** — step into a group and its interior gets previews too,

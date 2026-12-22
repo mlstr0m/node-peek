@@ -18,7 +18,7 @@ it jobs.
 
 - The command launched is **Blender itself** and only Blender:
   `subprocess.Popen([bpy.app.binary_path, "--background", "--factory-startup",
-  "--python", <bundled worker.py>, "--", ...])`.
+  "--disable-autoexec", "--python", <bundled worker.py>, "--", ...])`.
   See `_ensure_worker()` in `__init__.py`. It never runs any other executable,
   never a shell (`shell=False`), and never a path taken from user/file content.
 - The worker script is the bundled `worker.py`. No code is downloaded, generated,
@@ -34,8 +34,11 @@ it jobs.
 - Writes only under the OS temp directory (`tempfile.gettempdir()` /
   `tempfile.mkdtemp`): a small `material.blend` handed to the worker, and a PNG
   thumbnail cache. Old temp files are pruned on startup.
-- The user's `.blend` is **never** written or marked dirty. To render a material
-  we serialise just that datablock with `bpy.data.libraries.write(...)`.
+- The add-on never saves the user's `.blend` or modifies their shaders. To
+  render a material we serialise just that datablock with
+  `bpy.data.libraries.write(...)`. The opt-in Remember Last Saved State mode
+  stores only a visibility Boolean on local, editable scenes during Blender's
+  normal save handler; other startup modes do not write this setting.
 
 ## Other notes
 

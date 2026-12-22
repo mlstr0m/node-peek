@@ -771,6 +771,9 @@ def process(preview, req, cache_dir):
     normalize_data = bool(req.get("normalize_data_previews", False))
     force = bool(req.get("force", False))
     priority = req.get("priority", [])
+    # Hover mode sends exact, path-qualified keys. Missing means the original
+    # full-tree behavior. An empty set intentionally renders no previews.
+    wanted = None if "targets" not in req else set(req["targets"])
 
     setup_render(preview.scene, res, engine)
 
@@ -808,6 +811,8 @@ def process(preview, req, cache_dir):
     # a group (used to route the socket out to the material output).
     targets = []
     for node in top_nodes:
+        if wanted is not None and node.name not in wanted:
+            continue
         socket = pick_output_socket(node)
         if socket is None:
             continue
@@ -827,6 +832,9 @@ def process(preview, req, cache_dir):
             instance_sig = "/".join(node_signature(gn, {}) for gn in chain)
             tcache = {}
             for node in target_tree.nodes:
+                key = pathkey + PATH_SEP + node.name
+                if wanted is not None and key not in wanted:
+                    continue
                 if not previewable(node):
                     continue
                 socket = pick_output_socket(node)
@@ -837,7 +845,6 @@ def process(preview, req, cache_dir):
                 digest = hashlib.md5(
                     (node_signature(node, tcache) + "|I:" + instance_sig
                      + target_salt).encode()).hexdigest()[:16]
-                key = pathkey + PATH_SEP + node.name
                 targets.append((key, node.name, socket.type == "SHADER",
                                 f"{digest}.png", chain, node, socket))
 

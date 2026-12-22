@@ -2,6 +2,29 @@
 
 > Idea, UX and testing by mlstr0m. Code written by **Claude** (Anthropic).
 
+## 0.7.0
+
+### Added
+
+- **Hover (Hold Shortcut)** mode: hold `Alt+Shift+P` over a shader node to
+  preview it beside the cursor without changing the selection. Customize the
+  shortcut in Blender's Keymap preferences. Existing selection and all-node
+  modes remain available; pinned previews remain supported. (#5)
+- **On File Open** preference: start enabled, disabled, or remember the last
+  saved visibility state per local scene. Remembering is opt-in and does not
+  automatically save the file. (#6)
+
+### Fixed and improved
+
+- Restore preview drawing on Blender 4.x with a GPU shader fallback based on
+  Blender's portable create-info API. Thanks to @MochyPei for the original
+  fallback contribution (#7).
+- Avoid launching or keeping a renderer running when no visible enabled
+  material Shader Editor needs it.
+- Reuse cached hover previews and ignore stale worker responses.
+- Improve worker cleanup, including timed-out processes. The background Blender
+  process runs with automatic script execution disabled.
+
 ## 0.6.0
 
 **Previews now follow your selection by default.** This changes the behaviour

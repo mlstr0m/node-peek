@@ -50,11 +50,14 @@ hashes and writes are atomic (`.tmp` + `os.replace`).
 
 ## Core invariants — do not break these
 
-1. **The user's .blend is never modified.** We only *read* the material and
+1. **The user's shader graph is never modified, and the add-on never saves their .blend.** We only *read* the material and
    serialise it with `bpy.data.libraries.write` to a temp file. All destructive
    graph surgery (rewiring sockets, adding helper nodes, mutating group
    interfaces) happens in the worker, on a **throwaway copy** that is purged
    after each job.
+   An opt-in Remember Last Saved State preference stores only the per-scene
+   visibility Boolean during Blender's normal save; default modes are runtime-only.
+
 2. **The worker only ever executes Blender itself** (`bpy.app.binary_path`),
    with `shell=False`, running the bundled `worker.py`. No other executable, no
    network, no downloaded code. This was a review point on
